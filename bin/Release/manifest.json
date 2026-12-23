@@ -1,0 +1,12 @@
+{
+  "Name": "FarmKeep",
+  "Author": "Matias",
+  "Version": "1.0.0",
+  "Description": "Centralized inventory management for all chests, refrigerators, and storage containers across your farm.",
+  "UniqueID": "Matias.FarmKeep",
+  "EntryDll": "FarmKeep.dll",
+  "MinimumApiVersion": "4.1.0",
+  "UpdateKeys": [
+    "Nexus: 12345"
+  ]
+}

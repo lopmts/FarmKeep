@@ -1,0 +1,11 @@
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\i18n\default.json
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\i18n\pt.json
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\manifest.json
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\FarmKeep.deps.json
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\FarmKeep.dll
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.csproj.AssemblyReference.cache
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.AssemblyInfoInputs.cache
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.AssemblyInfo.cs
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.csproj.CoreCompileInputs.cache
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.dll
