@@ -293,6 +293,7 @@ public sealed class StorageManager
     }
 
     /// <summary>Retira a quantidade selecionada do baú de origem e coloca na mochila do jogador.</summary>
+    /// <summary>Retira a quantidade selecionada do baú de origem e coloca na mochila do jogador.</summary>
     public TransferResult TakeToPlayer(string sourceContainerId, StoredItem item, int requestedQuantity)
     {
         if (requestedQuantity <= 0)
@@ -301,10 +302,10 @@ public sealed class StorageManager
         if (!this._registry.TryGet(sourceContainerId, out StorageContainer? source) || source is null)
             return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = this._i18n.Get("ui.container_missing_error") };
 
-        if (Game1.player.freeSpotsInInventory() == 0 && !CanStackInPlayerInventory(item.SampleItem))
+        if (source.Kind == StorageContainerKind.PlayerInventory)
         {
-            this._notifications.ShowWarning("Sua mochila está cheia.");
-            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Mochila cheia." };
+            this._notifications.ShowWarning("Esse item já está na sua mochila.");
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Já está na mochila." };
         }
 
         if (!Context.IsMainPlayer)
@@ -318,10 +319,19 @@ public sealed class StorageManager
             };
         }
 
+        if (Game1.player.freeSpotsInInventory() == 0 && !CanStackInPlayerInventory(item.SampleItem))
+        {
+            this._notifications.ShowWarning("Sua mochila está cheia.");
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Mochila cheia." };
+        }
+
         IList<Item?> sourceItems = source.GetLiveItems();
         int remaining = requestedQuantity;
         int movedTotal = 0;
         int stacksAffected = 0;
+        bool foundMatch = false;
+        bool inventoryRejected = false;
+        bool isStackable = item.SampleItem.maximumStackSize() > 1;
 
         for (int i = sourceItems.Count - 1; i >= 0 && remaining > 0; i--)
         {
@@ -332,8 +342,11 @@ public sealed class StorageManager
             if (candidate.QualifiedItemId != item.QualifiedItemId || candidate.Quality != item.Quality)
                 continue;
 
-            if (!item.SampleItem.canStackWith(candidate))
+            // Só valida canStackWith em itens empilháveis (armas/ferramentas/anéis sempre retornam false)
+            if (isStackable && candidate.maximumStackSize() > 1 && !item.SampleItem.canStackWith(candidate))
                 continue;
+
+            foundMatch = true;
 
             int takeAmount = Math.Min(remaining, candidate.Stack);
             bool movingFullStack = takeAmount == candidate.Stack;
@@ -342,13 +355,16 @@ public sealed class StorageManager
             if (!movingFullStack)
                 toInsert.Stack = takeAmount;
 
-            // addItemToInventory devolve o que não coube na mochila (ou null se coube tudo)
+            // addItemToInventory devolve null quando coube tudo, ou a sobra se não coube
             Item? leftover = Game1.player.addItemToInventory(toInsert);
             int leftoverCount = leftover?.Stack ?? 0;
             int actualMoved = takeAmount - leftoverCount;
 
             if (actualMoved <= 0)
+            {
+                inventoryRejected = true;
                 break;
+            }
 
             if (movingFullStack)
                 sourceItems[i] = (leftover is null || leftover.Stack <= 0) ? null : leftover;
@@ -364,10 +380,17 @@ public sealed class StorageManager
             stacksAffected++;
         }
 
+        if (!foundMatch)
+        {
+            this._notifications.ShowWarning("O item não está mais disponível nesse recipiente.");
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Item não encontrado no recipiente." };
+        }
+
         if (movedTotal == 0)
         {
-            this._notifications.ShowWarning("Sua mochila está cheia.");
-            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Mochila cheia." };
+            string reason = inventoryRejected ? "Sua mochila está cheia." : "Não foi possível pegar este item.";
+            this._notifications.ShowWarning(reason);
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = reason };
         }
 
         source.Adapter.ClearEmptySlots();

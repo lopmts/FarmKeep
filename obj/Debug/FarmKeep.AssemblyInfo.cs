@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Matias")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+65440a22b17a76a756902cb1cd6d94cf6a457497")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b6da699f266ba9578a1efefa6e1cd294648b85aa")]
 [assembly: System.Reflection.AssemblyProductAttribute("FarmKeep")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FarmKeep")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
