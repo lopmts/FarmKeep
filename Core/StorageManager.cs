@@ -285,4 +285,101 @@ public sealed class StorageManager
         else
             this._notifications.ShowSuccess(this._i18n.Get("notify.transfer_completed", new { moved = result.Moved, item = itemName, destination = destName }));
     }
+
+    /// <summary>Retira a quantidade selecionada do baú de origem e coloca na mochila do jogador.</summary>
+    public TransferResult TakeToPlayer(string sourceContainerId, StoredItem item, int requestedQuantity)
+    {
+        if (requestedQuantity <= 0)
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = this._i18n.Get("ui.invalid_quantity") };
+
+        if (!this._registry.TryGet(sourceContainerId, out StorageContainer? source) || source is null)
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = this._i18n.Get("ui.container_missing_error") };
+
+        if (Game1.player.freeSpotsInInventory() == 0 && !CanStackInPlayerInventory(item.SampleItem))
+        {
+            this._notifications.ShowWarning("Sua mochila está cheia.");
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Mochila cheia." };
+        }
+
+        IList<Item?> sourceItems = source.GetLiveItems();
+        int remaining = requestedQuantity;
+        int movedTotal = 0;
+        int stacksAffected = 0;
+
+        for (int i = sourceItems.Count - 1; i >= 0 && remaining > 0; i--)
+        {
+            Item? candidate = sourceItems[i];
+            if (candidate is null || candidate.Stack <= 0)
+                continue;
+
+            if (candidate.QualifiedItemId != item.QualifiedItemId || candidate.Quality != item.Quality)
+                continue;
+
+            if (!item.SampleItem.canStackWith(candidate))
+                continue;
+
+            int takeAmount = Math.Min(remaining, candidate.Stack);
+            bool movingFullStack = takeAmount == candidate.Stack;
+
+            Item toInsert = movingFullStack ? candidate : candidate.getOne();
+            if (!movingFullStack)
+                toInsert.Stack = takeAmount;
+
+            // addItemToInventory devolve o que não coube na mochila (ou null se coube tudo)
+            Item? leftover = Game1.player.addItemToInventory(toInsert);
+            int leftoverCount = leftover?.Stack ?? 0;
+            int actualMoved = takeAmount - leftoverCount;
+
+            if (actualMoved <= 0)
+                break;
+
+            if (movingFullStack)
+                sourceItems[i] = (leftover is null || leftover.Stack <= 0) ? null : leftover;
+            else
+            {
+                candidate.Stack -= actualMoved;
+                if (candidate.Stack <= 0)
+                    sourceItems[i] = null;
+            }
+
+            movedTotal += actualMoved;
+            remaining -= actualMoved;
+            stacksAffected++;
+        }
+
+        if (movedTotal == 0)
+        {
+            this._notifications.ShowWarning("Sua mochila está cheia.");
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Mochila cheia." };
+        }
+
+        source.Adapter.ClearEmptySlots();
+        source.Metadata.LastAccessedUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+        if (movedTotal < requestedQuantity)
+            this._notifications.ShowWarning($"Pegou {movedTotal} de {requestedQuantity}x {item.DisplayName} (mochila cheia).");
+        else
+            this._notifications.ShowSuccess($"Pegou {movedTotal}x {item.DisplayName} para a mochila.");
+
+        if (this._config.RefreshAfterTransfer)
+            this.RefreshNow();
+
+        return new TransferResult
+        {
+            Success = true,
+            Requested = requestedQuantity,
+            Moved = movedTotal,
+            StacksAffected = stacksAffected
+        };
+    }
+
+    private static bool CanStackInPlayerInventory(Item sample)
+    {
+        foreach (Item? invItem in Game1.player.Items)
+        {
+            if (invItem is not null && invItem.canStackWith(sample) && invItem.getRemainingStackSpace() > 0)
+                return true;
+        }
+        return false;
+    }
 }

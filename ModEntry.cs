@@ -160,7 +160,7 @@ public sealed class ModEntry : Mod
         this._manager.RefreshNow();
 
         if (this._config.OpenOnStartup && this._config.Enabled && Context.IsPlayerFree)
-            Game1.activeClickableMenu = new StorageMenu(this._manager, this._i18n);
+            Game1.activeClickableMenu = new StorageMenu(this._manager, this._i18n, this._helper.DirectoryPath);
     }
 
     private void OnSaving(object? sender, SavingEventArgs e)
@@ -202,7 +202,7 @@ public sealed class ModEntry : Mod
         this._manager.RefreshNow();
         try
         {
-            Game1.activeClickableMenu = new StorageMenu(this._manager, this._i18n);
+            Game1.activeClickableMenu = new StorageMenu(this._manager, this._i18n, this._helper.DirectoryPath);
             this.Monitor.Log("FarmKeep menu opened.", LogLevel.Trace);
         }
         catch (Exception ex)

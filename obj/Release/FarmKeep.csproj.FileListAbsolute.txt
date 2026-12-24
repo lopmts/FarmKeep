@@ -9,3 +9,15 @@ C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.Assemb
 C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.AssemblyInfo.cs
 C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.csproj.CoreCompileInputs.cache
 C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.dll
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\obj\Release\FarmKeep.sourcelink.json
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\Banner_Left_Fall.png
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\Big_Chest.png
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\Big_Shed.png
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\Brown_Chicken.png
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\Brown_Cow.png
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\Coop.png
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\Deluxe_Barn.png
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\Mini-Fridge.png
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\Mystic_Tree_Portrait.png
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\ShippingBox.png
+C:\Users\matia\Downloads\FarmKeep-SMAPI-Mod\FarmKeep\bin\Release\images\Shipping_Bin_Anim.gif

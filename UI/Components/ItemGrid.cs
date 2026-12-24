@@ -7,7 +7,7 @@ using FarmKeep.UI.Rendering;
 
 namespace FarmKeep.UI.Components;
 
-/// <summary>Paginated grid displaying aggregated inventory items with icons, quality markers, and total counts.</summary>
+/// <summary>Grade de itens arredondada dentro de painel único.</summary>
 public sealed class ItemGrid
 {
     private readonly LocalizationService _i18n;
@@ -26,14 +26,21 @@ public sealed class ItemGrid
         this.Bounds = bounds;
         this._cells.Clear();
 
-        int cols = Math.Max(1, (bounds.Width + UITheme.SlotGap) / (UITheme.SlotSize + UITheme.SlotGap));
+        int innerPad = 12;
+        int innerW = Math.Max(UITheme.SlotSize, bounds.Width - innerPad * 2);
+        int cols = Math.Max(1, (innerW + UITheme.SlotGap) / (UITheme.SlotSize + UITheme.SlotGap));
+
+        // Centraliza horizontalmente as colunas dentro do painel
+        int totalRowW = cols * UITheme.SlotSize + (cols - 1) * UITheme.SlotGap;
+        int startX = bounds.X + Math.Max(innerPad, (bounds.Width - totalRowW) / 2);
+
         for (int i = 0; i < pageItems.Count; i++)
         {
             int col = i % cols;
             int row = i / cols;
-            int x = bounds.X + col * (UITheme.SlotSize + UITheme.SlotGap);
-            int y = bounds.Y + row * (UITheme.SlotSize + UITheme.SlotGap);
-            if (y + UITheme.SlotSize > bounds.Bottom)
+            int x = startX + col * (UITheme.SlotSize + UITheme.SlotGap);
+            int y = bounds.Y + innerPad + row * (UITheme.SlotSize + UITheme.SlotGap);
+            if (y + UITheme.SlotSize > bounds.Bottom - innerPad)
                 break;
 
             this._cells.Add((pageItems[i], new Rectangle(x, y, UITheme.SlotSize, UITheme.SlotSize)));
@@ -63,7 +70,7 @@ public sealed class ItemGrid
             b.DrawString(
                 Game1.smallFont,
                 emptyTitle,
-                new Vector2(this.Bounds.X + (this.Bounds.Width - size.X) / 2f, this.Bounds.Y + 48),
+                new Vector2(this.Bounds.X + (this.Bounds.Width - size.X) / 2f, this.Bounds.Y + 60),
                 UITheme.TextMuted);
             return;
         }
@@ -75,20 +82,22 @@ public sealed class ItemGrid
             if (hovered)
                 this.HoveredItem = cell.Item;
 
-            Color bg = selected ? UITheme.AccentSoft : hovered ? UITheme.SurfaceHover : UITheme.SurfaceElevated;
-            Color border = selected ? UITheme.Accent : hovered ? UITheme.Border : UITheme.BorderSubtle;
-            UIHelpers.DrawPanel(b, cell.Bounds, bg, border, selected ? 2 : 1);
+            Color bg = selected ? UITheme.SurfaceSelected : hovered ? UITheme.SurfaceHover : UITheme.SurfaceSlot;
+            Color border = selected ? UITheme.Accent : hovered ? new Color(164, 124, 76) : UITheme.BorderSubtle;
+            UIHelpers.DrawRoundedPanel(b, cell.Bounds, bg, border, UITheme.RadiusSlot, selected ? 2 : 1);
 
             if (showIcons)
             {
-                Vector2 iconPos = new(cell.Bounds.X + (cell.Bounds.Width - 64) / 2f, cell.Bounds.Y + 2);
-                cell.Item.SampleItem.drawInMenu(b, iconPos, 0.85f, 1f, 0.86f, StackDrawType.Hide, Color.White, false);
+                Vector2 iconPos = new(
+                    cell.Bounds.Center.X - 32f,
+                    cell.Bounds.Center.Y - 32f - 2f);
+                cell.Item.SampleItem.drawInMenu(b, iconPos, 0.84f, 1f, 0.86f, StackDrawType.Hide, Color.White, false);
             }
 
             if (cell.Item.Quality > 0)
             {
-                Rectangle qDot = new(cell.Bounds.X + 6, cell.Bounds.Y + 6, 8, 8);
-                b.Draw(Game1.staminaRect, qDot, UIHelpers.QualityColor(cell.Item.Quality));
+                Rectangle qDot = new(cell.Bounds.X + 8, cell.Bounds.Y + 8, 9, 9);
+                UIHelpers.DrawRoundedPanel(b, qDot, UIHelpers.QualityColor(cell.Item.Quality), Color.Black * 0.6f, 4, 1);
             }
 
             if (showTotalQuantity)
@@ -97,10 +106,11 @@ public sealed class ItemGrid
                     ? $"{cell.Item.TotalQuantity / 1000f:0.#}k"
                     : cell.Item.TotalQuantity.ToString();
                 Vector2 qtySize = Game1.smallFont.MeasureString(qty);
-                b.DrawString(
+                UIHelpers.DrawShadowedString(
+                    b,
                     Game1.smallFont,
                     qty,
-                    new Vector2(cell.Bounds.Right - qtySize.X - 5, cell.Bounds.Bottom - qtySize.Y - 2),
+                    new Vector2(cell.Bounds.Right - qtySize.X - 7, cell.Bounds.Bottom - qtySize.Y - 3),
                     UITheme.TextPrimary);
             }
         }
