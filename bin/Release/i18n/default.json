@@ -1,7 +1,6 @@
 {
   "mod.title": "FarmKeep",
   "mod.subtitle": "Farm Inventory",
-
   "nav.all_storage": "All Storage",
   "nav.all_items": "All Items",
   "nav.chests": "Chests",
@@ -18,7 +17,6 @@
   "nav.overview_tab": "Items",
   "nav.transfer_tab": "Transfer",
   "nav.settings_tab": "Settings",
-
   "ui.search_placeholder": "Search items...",
   "ui.search_containers_placeholder": "Search containers...",
   "ui.total_quantity": "Total Quantity",
@@ -85,7 +83,12 @@
   "ui.duplicate_badge": "Duplicate",
   "ui.clear_filters": "Clear filters",
   "ui.apply": "Apply",
-
+  "ui.back_to_all": "Back to All Items",
+  "ui.take_item": "Take ({{count}})",
+  "ui.available_slots": "Available slots: {{count}}",
+  "ui.container_id": "ID: {{id}}",
+  "ui.max": "Max",
+  "ui.color": "Color",
   "category.all": "All",
   "category.resources": "Resources",
   "category.minerals": "Minerals",
@@ -99,12 +102,10 @@
   "category.tools": "Tools",
   "category.seeds": "Seeds",
   "category.other": "Other",
-
   "quality.normal": "Regular",
   "quality.silver": "Silver",
   "quality.gold": "Gold",
   "quality.iridium": "Iridium",
-
   "container_type.chest": "Chest",
   "container_type.big_chest": "Big Chest",
   "container_type.refrigerator": "Refrigerator",
@@ -112,14 +113,12 @@
   "container_type.junimo_chest": "Junimo Chest",
   "container_type.special": "Special Container",
   "container_type.player": "Backpack",
-
   "sort.name_asc": "Name (A–Z)",
   "sort.qty_desc": "Quantity (Highest)",
   "sort.qty_asc": "Quantity (Lowest)",
   "sort.category": "Category",
   "sort.containers_desc": "Most Containers",
   "sort.recent": "Recently Accessed",
-
   "notify.transfer_completed": "Transfer completed: moved {{moved}}x {{item}} to {{destination}}.",
   "notify.transfer_partial": "Partial transfer: moved {{moved}} of {{requested}}x {{item}} ({{destination}} is full).",
   "notify.transfer_failed": "Transfer failed: {{reason}}",
@@ -128,7 +127,10 @@
   "notify.container_renamed": "Renamed container to {{name}}.",
   "notify.scan_refreshed": "Scanned {{count}} storage containers.",
   "notify.settings_saved": "Configuration saved.",
-
+  "notify.item_taken": "Took {{moved}}x {{item}} into your backpack.",
+  "notify.item_taken_partial": "Partial withdrawal: took {{moved}} of {{requested}}x {{item}} (backpack full).",
+  "notify.backpack_full": "Your backpack is full.",
+  "notify.mp_take_unsupported": "Withdrawing directly to a farmhand backpack is disabled until host sync is completed.",
   "config.section.general": "General",
   "config.section.storage": "Storage Discovery",
   "config.section.interface": "Interface",
@@ -155,7 +157,6 @@
   "config.scan_interval": "Scan Interval (ticks)",
   "config.refresh_after_transfer": "Refresh After Transfer",
   "config.refresh_after_change": "Refresh After Container Change",
-
   "log.mod_loaded": "FarmKeep loaded (shortcut: {{key}}).",
   "log.scan_started": "Starting storage container scan...",
   "log.scan_completed": "Discovered {{count}} storage container(s) holding {{items}} unique item stack(s).",

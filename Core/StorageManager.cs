@@ -220,6 +220,12 @@ public sealed class StorageManager
             this.RefreshNow();
     }
 
+    public void SaveConfig()
+    {
+        this._helper.WriteConfig(this.Config);
+        this.StateChanged?.Invoke();
+    }
+
     public void HandleMultiplayerResponse(TransferResponseMessage res)
     {
         if (res.Success)
@@ -299,6 +305,17 @@ public sealed class StorageManager
         {
             this._notifications.ShowWarning("Sua mochila está cheia.");
             return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Mochila cheia." };
+        }
+
+        if (!Context.IsMainPlayer)
+        {
+            this._notifications.ShowWarning(this._i18n.Get("notify.mp_take_unsupported"));
+            return new TransferResult
+            {
+                Success = false,
+                Requested = requestedQuantity,
+                ErrorMessage = this._i18n.Get("notify.mp_take_unsupported")
+            };
         }
 
         IList<Item?> sourceItems = source.GetLiveItems();

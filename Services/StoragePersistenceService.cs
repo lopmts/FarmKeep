@@ -3,52 +3,51 @@ using FarmKeep.Models;
 
 namespace FarmKeep.Services;
 
-/// <summary>Persists container metadata (custom names, categories, favorites, labels) inside the save file via SMAPI.</summary>
+/// <summary>Persiste apenas IDs e metadados no save via SMAPI (sem duplicar inventários).</summary>
 public sealed class StoragePersistenceService
 {
     private const string SaveKey = "container-metadata";
-    private readonly IDataHelper _data;
+
+    private readonly IDataHelper _dataHelper;
     private readonly IMonitor _monitor;
     private readonly LocalizationService _i18n;
-    private Dictionary<string, ContainerMetadata> _metadata = new(StringComparer.Ordinal);
+    private FarmKeepSaveData _data = new();
 
-    public StoragePersistenceService(IDataHelper data, IMonitor monitor, LocalizationService i18n)
+    public StoragePersistenceService(IDataHelper dataHelper, IMonitor monitor, LocalizationService i18n)
     {
-        this._data = data;
+        this._dataHelper = dataHelper;
         this._monitor = monitor;
         this._i18n = i18n;
     }
 
     public void Load()
     {
-        try
-        {
-            if (!Context.IsMainPlayer && !Context.IsWorldReady)
-            {
-                this._metadata = new Dictionary<string, ContainerMetadata>(StringComparer.Ordinal);
-                return;
-            }
-
-            var loaded = this._data.ReadSaveData<Dictionary<string, ContainerMetadata>>(SaveKey);
-            this._metadata = loaded is not null
-                ? new Dictionary<string, ContainerMetadata>(loaded, StringComparer.Ordinal)
-                : new Dictionary<string, ContainerMetadata>(StringComparer.Ordinal);
-        }
-        catch (Exception ex)
-        {
-            this._monitor.Log(this._i18n.Get("log.persistence_error", new { error = ex.Message }), LogLevel.Error);
-            this._metadata = new Dictionary<string, ContainerMetadata>(StringComparer.Ordinal);
-        }
-    }
-
-    public void Save()
-    {
         if (!Context.IsWorldReady)
             return;
 
         try
         {
-            this._data.WriteSaveData(SaveKey, this._metadata);
+            this._data = this._dataHelper.ReadSaveData<FarmKeepSaveData>(SaveKey) ?? new FarmKeepSaveData();
+            this._data.Containers ??= new Dictionary<string, ContainerMetadata>(StringComparer.Ordinal);
+            this._data.NextChestSequence = Math.Max(1, this._data.NextChestSequence);
+            this._data.NextFridgeSequence = Math.Max(1, this._data.NextFridgeSequence);
+            this._data.NextSpecialSequence = Math.Max(1, this._data.NextSpecialSequence);
+        }
+        catch (Exception ex)
+        {
+            this._monitor.Log(this._i18n.Get("log.persistence_error", new { error = ex.Message }), LogLevel.Error);
+            this._data = new FarmKeepSaveData();
+        }
+    }
+
+    public void Save()
+    {
+        if (!Context.IsWorldReady || !Context.IsMainPlayer)
+            return;
+
+        try
+        {
+            this._dataHelper.WriteSaveData(SaveKey, this._data);
         }
         catch (Exception ex)
         {
@@ -56,23 +55,38 @@ public sealed class StoragePersistenceService
         }
     }
 
+    public void ClearCache() => this._data = new FarmKeepSaveData();
+
+    /// <summary>Gera um novo ID único legível (CH-0001, FR-0001, AG-0001).</summary>
+    public string AllocateId(StorageContainerKind kind)
+    {
+        return kind switch
+        {
+            StorageContainerKind.Refrigerator or StorageContainerKind.MiniFridge
+                => $"FR-{this._data.NextFridgeSequence++:0000}",
+            StorageContainerKind.Special
+                => $"AG-{this._data.NextSpecialSequence++:0000}",
+            _ => $"CH-{this._data.NextChestSequence++:0000}"
+        };
+    }
+
+    public bool Exists(string stableId) => this._data.Containers.ContainsKey(stableId);
+
     public ContainerMetadata GetOrCreate(string stableId)
     {
-        if (!this._metadata.TryGetValue(stableId, out ContainerMetadata? meta))
+        if (!this._data.Containers.TryGetValue(stableId, out ContainerMetadata? meta))
         {
             meta = new ContainerMetadata { StableId = stableId };
-            this._metadata[stableId] = meta;
+            this._data.Containers[stableId] = meta;
         }
         return meta;
     }
 
-    public void Update(ContainerMetadata metadata)
+    public void Update(ContainerMetadata meta)
     {
-        this._metadata[metadata.StableId] = metadata;
-    }
+        if (string.IsNullOrWhiteSpace(meta.StableId))
+            return;
 
-    public void ClearCache()
-    {
-        this._metadata.Clear();
+        this._data.Containers[meta.StableId] = meta;
     }
 }

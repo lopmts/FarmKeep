@@ -10,7 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <EnableHarmony>false</EnableHarmony>
-    <GameModsPath Condition="'$(GameModsPath)' == ''"></GameModsPath>
+    <!-- <GameModsPath Condition="'$(GameModsPath)' == ''"></GameModsPath> -->
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>

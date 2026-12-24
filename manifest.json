@@ -7,6 +7,12 @@
   "EntryDll": "FarmKeep.dll",
   "MinimumApiVersion": "4.1.0",
   "UpdateKeys": [
-    "Nexus: 12345"
+    "Nexus:FarmKeep"
+  ],
+  "Dependencies": [
+    {
+      "UniqueID": "spacechase0.GenericModConfigMenu",
+      "IsRequired": false
+    }
   ]
 }
