@@ -294,6 +294,7 @@ public sealed class StorageManager
 
     /// <summary>Retira a quantidade selecionada do baú de origem e coloca na mochila do jogador.</summary>
     /// <summary>Retira a quantidade selecionada do baú de origem e coloca na mochila do jogador.</summary>
+    /// <summary>Takes the selected quantity from the source container and puts it into the player's backpack.</summary>
     public TransferResult TakeToPlayer(string sourceContainerId, StoredItem item, int requestedQuantity)
     {
         if (requestedQuantity <= 0)
@@ -304,25 +305,21 @@ public sealed class StorageManager
 
         if (source.Kind == StorageContainerKind.PlayerInventory)
         {
-            this._notifications.ShowWarning("Esse item já está na sua mochila.");
-            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Já está na mochila." };
+            this._notifications.ShowWarning(this._i18n.Get("notify.item_already_in_backpack"));
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = this._i18n.Get("ui.already_in_backpack_error") };
         }
 
         if (!Context.IsMainPlayer)
         {
-            this._notifications.ShowWarning(this._i18n.Get("notify.mp_take_unsupported"));
-            return new TransferResult
-            {
-                Success = false,
-                Requested = requestedQuantity,
-                ErrorMessage = this._i18n.Get("notify.mp_take_unsupported")
-            };
+            string mpMsg = this._i18n.Get("notify.mp_take_unsupported");
+            this._notifications.ShowWarning(mpMsg);
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = mpMsg };
         }
 
         if (Game1.player.freeSpotsInInventory() == 0 && !CanStackInPlayerInventory(item.SampleItem))
         {
-            this._notifications.ShowWarning("Sua mochila está cheia.");
-            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Mochila cheia." };
+            this._notifications.ShowWarning(this._i18n.Get("notify.backpack_full"));
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = this._i18n.Get("ui.backpack_full_error") };
         }
 
         IList<Item?> sourceItems = source.GetLiveItems();
@@ -342,7 +339,6 @@ public sealed class StorageManager
             if (candidate.QualifiedItemId != item.QualifiedItemId || candidate.Quality != item.Quality)
                 continue;
 
-            // Só valida canStackWith em itens empilháveis (armas/ferramentas/anéis sempre retornam false)
             if (isStackable && candidate.maximumStackSize() > 1 && !item.SampleItem.canStackWith(candidate))
                 continue;
 
@@ -355,7 +351,6 @@ public sealed class StorageManager
             if (!movingFullStack)
                 toInsert.Stack = takeAmount;
 
-            // addItemToInventory devolve null quando coube tudo, ou a sobra se não coube
             Item? leftover = Game1.player.addItemToInventory(toInsert);
             int leftoverCount = leftover?.Stack ?? 0;
             int actualMoved = takeAmount - leftoverCount;
@@ -382,13 +377,16 @@ public sealed class StorageManager
 
         if (!foundMatch)
         {
-            this._notifications.ShowWarning("O item não está mais disponível nesse recipiente.");
-            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = "Item não encontrado no recipiente." };
+            string missingMsg = this._i18n.Get("ui.item_missing_error");
+            this._notifications.ShowWarning(missingMsg);
+            return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = missingMsg };
         }
 
         if (movedTotal == 0)
         {
-            string reason = inventoryRejected ? "Sua mochila está cheia." : "Não foi possível pegar este item.";
+            string reason = inventoryRejected
+                ? this._i18n.Get("notify.backpack_full")
+                : this._i18n.Get("notify.take_failed");
             this._notifications.ShowWarning(reason);
             return new TransferResult { Success = false, Requested = requestedQuantity, ErrorMessage = reason };
         }
@@ -397,9 +395,9 @@ public sealed class StorageManager
         source.Metadata.LastAccessedUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
         if (movedTotal < requestedQuantity)
-            this._notifications.ShowWarning($"Pegou {movedTotal} de {requestedQuantity}x {item.DisplayName} (mochila cheia).");
+            this._notifications.ShowWarning(this._i18n.Get("notify.item_taken_partial", new { moved = movedTotal, requested = requestedQuantity, item = item.DisplayName }));
         else
-            this._notifications.ShowSuccess($"Pegou {movedTotal}x {item.DisplayName} para a mochila.");
+            this._notifications.ShowSuccess(this._i18n.Get("notify.item_taken", new { moved = movedTotal, item = item.DisplayName }));
 
         if (this._config.RefreshAfterTransfer)
             this.RefreshNow();
